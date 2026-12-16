@@ -1,0 +1,43 @@
+\section{Calibración del sistema}
+
+\subsection{Calibración intrínseca}
+
+Se genera un tablero con 9x6 esquinas internas y tamaño nominal de casilla
+25 mm. El script captura múltiples poses, refina las esquinas y emplea
+\texttt{calibrateCamera} de OpenCV para estimar la matriz $K$ y los
+coeficientes de distorsión. Se guardan parámetros, resolución, número de
+vistas y RMS de reproyección en \texttt{docs/calibracion/camara.yml}.
+Las vistas y su distribución deberán repetirse si el RMS no es menor a
+1 píxel. La sesión y la verificación física de la escala están pendientes.
+
+\subsection{Ajuste del plano láser}
+
+Para cada pose del tablero, \texttt{solvePnP} determina el plano del patrón
+en coordenadas de cámara. Los píxeles rojos detectados dentro del tablero
+se convierten en rayos corregidos por distorsión y se intersectan con ese
+plano. Con puntos de varias posiciones, se ajusta por SVD el plano
+$n^T X+d=0$, con $\|n\|=1$. El resultado y los residuos se guardan en
+\texttt{docs/calibracion/laser.yml}.
+
+\subsection{Resultados de calibración}
+
+Los valores experimentales no están disponibles todavía y se completarán
+desde los archivos de calibración generados en la sesión.
+
+\begin{table}[h]
+\centering
+\caption{Parámetros experimentales de calibración (pendientes).}
+\label{tab:calibracion}
+\begin{tabular}{ll}
+\toprule
+\textbf{Parámetro} & \textbf{Valor medido} \\
+\midrule
+Casilla verificada & Pendiente \\
+Vistas de cámara / resolución & Pendiente \\
+RMS de reproyección & Pendiente \\
+Posiciones del tablero para láser & Pendiente \\
+Residuo RMS del plano láser & Pendiente \\
+Error dimensional independiente & Pendiente \\
+\bottomrule
+\end{tabular}
+\end{table}

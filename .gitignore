@@ -1,0 +1,45 @@
+build/
+*.o
+*.out
+*.exe
+
+# Local experiments and raw captures
+_work/
+*.asc
+*.pkg
+__pycache__/
+.venv/
+venv/
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+
+# Large/raw scans are kept outside the deliverable
+datos/crudo/*.ply
+datos/crudo/*.obj
+datos/crudo/*.xyz
+datos/procesado/*
+!datos/**/.gitkeep
+!datos/procesado/escaneo_reconstruido.obj
+
+.DS_Store
+
+# Datos del escáner que superan el límite de GitHub o no se publican
+/Silla.asc
+/Silla/
+datos/crudo/Silla.asc
+
+# Ejecutables y configuración local
+/prueba_nube
+*.code-workspace
+
+# Python-generated local data; calibration files are intentionally tracked
+*.py[cod]

@@ -1,0 +1,26 @@
+\section{Objetivos del proyecto}
+
+\subsection{Objetivo general}
+
+Desarrollar un sistema de escaneo tridimensional mediante triangulación
+láser, que capture nubes de puntos con una cámara USB y aplique una tubería
+propia de procesamiento y reconstrucción de superficies.
+
+\subsection{Objetivos específicos}
+
+\begin{itemize}
+  \item Calibrar la cámara USB con un tablero de dimensiones conocidas y
+        estimar el plano del láser a partir de observaciones en varias
+        posiciones.
+  \item Obtener coordenadas 3D intersectando rayos de cámara con el plano
+        láser calibrado.
+  \item Procesar la nube con vóxeles, filtrado estadístico y estimación de
+        normales por PCA/Jacobi.
+  \item Reconstruir una malla triangular mediante Ball-Pivoting y evaluar
+        sus parámetros para la escala del objeto capturado.
+  \item Validar la calibración y la reconstrucción con mediciones físicas
+        independientes y documentar sus limitaciones.
+  \item Relacionar los resultados con transformaciones homogéneas,
+        proyección, iluminación y representación de mallas estudiadas en
+        el curso.
+\end{itemize}

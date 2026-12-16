@@ -1,0 +1,30 @@
+\section{Procesamiento de la nube de puntos}
+\label{sec:nube}
+
+La captura genera coordenadas XYZ en milímetros. El módulo
+\texttt{src/nube.h} implementa una tubería de acondicionamiento antes de la
+reconstrucción.
+
+\subsection{Rejilla espacial y submuestreo}
+
+Una rejilla hash agrupa puntos por celdas para acotar consultas locales.
+El submuestreo por vóxeles sustituye las muestras de cada celda por su
+centroide; el tamaño configurado inicialmente en el programa de prueba es
+3 mm. Ese parámetro debe compararse con la densidad real y puede necesitar
+ajuste.
+
+\subsection{Filtrado y normales}
+
+El filtro estadístico calcula para cada muestra su distancia media a $k$
+vecinos y descarta aquellas que superan $\mu+\lambda\sigma$. El ejemplo
+C++ usa $k=12$ y $\lambda=1.5$. Las normales se estiman mediante la
+covarianza local, PCA y diagonalización de Jacobi; la orientación hacia
+fuera se aproxima respecto al centroide global y puede fallar en regiones
+cóncavas.
+
+\subsection{Resultados de procesamiento}
+
+Los conteos de entrada, salida por vóxeles, salida del filtro, número de
+normales y tiempos se medirán con una nube obtenida por el aparato. No se
+reutilizan aquí conteos de una nube externa no perteneciente al método
+aprobado.

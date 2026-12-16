@@ -1,0 +1,23 @@
+\section{Arquitectura general}
+
+El flujo de datos previsto consta de cinco etapas: (1) captura con cámara y
+láser, (2) calibración con OpenCV, (3) triangulación y exportación XYZ,
+(4) procesamiento mediante \texttt{nube.h} y (5) exportación de la malla
+OBJ.
+
+\begin{itemize}
+  \item \texttt{captura/}: patrón imprimible y scripts Python para calibrar
+        cámara y plano láser, capturar vistas y verificar archivos.
+  \item \texttt{docs/calibracion/}: matrices de cámara, plano láser y
+        registro de parámetros medidos.
+  \item \texttt{datos/captura/}: nubes finales XYZ; las imágenes originales
+        se guardan en \texttt{\_work/}.
+  \item \texttt{src/nube.h}: rejilla espacial, submuestreo por vóxeles,
+        filtrado, PCA/Jacobi y reconstrucción Ball-Pivoting.
+  \item \texttt{src/prueba\_nube.cpp}: ejecutable de procesamiento por lotes
+        que exporta una malla OBJ.
+\end{itemize}
+
+La integración entre captura y reconstrucción se realiza mediante un
+archivo de texto con una coordenada $x,y,z$ por línea. El registro de varias
+vistas debe comprobarse antes de reconstruir una superficie consolidada.

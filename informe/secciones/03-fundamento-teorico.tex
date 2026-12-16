@@ -1,0 +1,62 @@
+\section{Fundamento teórico}
+
+\subsection{Calibración de cámara}
+
+La cámara pinhole proyecta un punto $X_c=(X,Y,Z)^T$ del sistema de cámara
+al píxel homogéneo $x \sim K X_c$, donde
+\[
+K = \begin{bmatrix} f_x&0&c_x\\0&f_y&c_y\\0&0&1\end{bmatrix}.
+\]
+La calibración con un patrón plano de dimensiones conocidas estima $K$ y
+los coeficientes de distorsión minimizando el error de reproyección de las
+esquinas observadas en distintas poses \cite{zhang}.
+
+\subsection{Triangulación con plano láser}
+
+La línea proyectada por el láser define un plano en coordenadas de cámara:
+\[
+n^T X_c + d = 0.
+\]
+Un píxel corregido de distorsión $(u,v)$ define el rayo
+$r=K^{-1}(u,v,1)^T$. Su intersección con el plano es
+\[
+X_c = -\frac{d}{n^T r}r,
+\]
+si $n^T r \ne 0$ y la escala resulta positiva. El plano se estima a partir
+de puntos triangulados sobre un tablero plano colocado en varias posiciones;
+una descomposición SVD del conjunto centrado da la normal de mínimos
+cuadrados. El residuo de este ajuste no sustituye una validación de
+precisión con dimensiones conocidas.
+
+\subsection{Representación y procesamiento de nubes}
+
+Una nube $P=\{p_i\}$ es una muestra no estructurada de la superficie. La
+rejilla espacial acelera consultas de vecindad; el submuestreo sustituye
+puntos de cada vóxel por su centroide. Un filtro estadístico elimina
+observaciones cuya distancia media a vecinos excede un umbral global.
+
+Las normales se estiman mediante análisis de componentes principales de la
+covarianza local: el autovector del menor autovalor es la dirección normal.
+En la implementación, la diagonalización simétrica $3\times3$ se resuelve
+con rotaciones de Jacobi. El signo requiere una regla adicional de
+orientación y puede ser ambiguo en superficies cóncavas.
+
+\subsection{Mallas y reconstrucción}
+
+Una malla poligonal representa vértices, aristas y caras. Ball-Pivoting
+forma triángulos cuando una esfera de radio seleccionado toca tres puntos
+sin contener otros puntos de la nube \cite{bernardini}. La conectividad
+resultante depende de la densidad, las normales y el radio; por ello se
+deben documentar huecos y parámetros experimentales.
+
+\subsection{Conceptos de gráficos por computadora}
+
+Las transformaciones de modelo, vista y proyección se componen en
+coordenadas homogéneas como $v_{clip}=PVMv_{obj}$. La proyección
+perspectiva representa la dependencia del tamaño con la profundidad,
+mientras que la ortográfica conserva escalas aparentes. Como marco teórico
+del curso también se consideran iluminación Blinn--Phong, sombreado
+Gouraud frente a Phong, texturizado UV, B-Rep, curvas de Bézier evaluadas
+por De Casteljau y trazado de rayos. La existencia de estos temas en el
+marco académico no implica que todos estén implementados en el prototipo
+actual.
