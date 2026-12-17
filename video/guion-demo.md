@@ -6,15 +6,16 @@ y mediciones correspondientes.
 
 ## Secuencia sugerida (3–5 minutos)
 
-1. **Presentación del equipo (30 s):** mostrar cámara USB, módulo láser de
-   línea, soporte rígido y tablero. Indicar que se evita dirigir el haz a los
+1. **Presentación del equipo (30 s):** mostrar cámara USB, módulo láser en
+   cruz, soporte rígido y tablero. Indicar que se evita dirigir el haz a los
    ojos y a superficies reflectantes.
 2. **Técnica (30 s):** explicar que cada píxel de la línea define un rayo de
    cámara y que su intersección con el plano láser calibrado produce un punto
    3D.
-3. **Calibración (45 s):** mostrar tablero 9x6, casilla medida de 25 mm,
+3. **Calibración (45 s):** mostrar tablero 9x6, casilla medida real,
    número de vistas y RMS de cámara: **pendiente**. Mostrar posiciones del
-   tablero usadas para ajustar el plano láser y su residuo: **pendiente**.
+   tablero usadas para ajustar cada brazo seleccionado del láser y su
+   residuo: **pendiente**.
 4. **Captura (45 s):** proyectar la línea sobre el objeto mate, capturar una
    vista o girar el objeto. Declarar el número de vistas y el método de
    registro realmente utilizado: **pendiente**.
@@ -27,13 +28,13 @@ y mediciones correspondientes.
 
 ## Respuestas breves para preguntas
 
-- **¿Qué técnica usa?** Triangulación de una línea láser roja con una cámara
-  monocular calibrada.
+- **¿Qué técnica usa?** Triangulación de un brazo del láser rojo en cruz con
+  una cámara monocular calibrada; cada brazo tiene su propio plano calibrado.
 - **¿Cómo obtiene profundidad?** Corrige la distorsión del píxel, calcula el
   rayo `K^-1 (u,v,1)` y lo intersecta con el plano láser `n·X + d = 0`.
-- **¿Cómo calibra?** Estima intrínsecos con tablero 9x6 de casillas de 25 mm;
-  después triangula puntos de la línea sobre el tablero en varias posiciones
-  y ajusta el plano por SVD.
+- **¿Cómo calibra?** Estima intrínsecos con tablero 9x6 usando la casilla
+  medida; luego calibra por separado el brazo horizontal o vertical elegido
+  y ajusta su plano por SVD en varias posiciones del tablero.
 - **¿Cómo registra vistas?** **Declarar el método realmente empleado.** La
   corrección por tornamesa requiere centro y ángulo medidos; concatenar
   vistas sin registro no las alinea.

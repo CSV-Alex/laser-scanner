@@ -1,0 +1,25 @@
+\section{Reconstrucción tridimensional}
+
+\subsection{Obtención y registro de vistas}
+
+Cada imagen proporciona una franja de puntos en coordenadas de cámara.
+Varias vistas deben llevarse a un marco común antes de combinarlas. El
+prototipo captura y guarda vistas XYZ independientes. La compensación por
+ángulo alrededor de un centro de giro conocido es opcional y supone un eje
+vertical; el registro debe verificarse y no se presume correcto por el
+hecho de concatenar archivos. No se cuenta aún con una captura física para
+evaluar el registro.
+
+\subsection{Reconstrucción de superficie}
+
+El programa C++ aplica Ball-Pivoting a la nube procesada. Una esfera de
+radio $\rho$ toca tres puntos y forma una cara cuando no contiene otros
+puntos; después pivota por las aristas libres hacia nuevos puntos. El
+radio debe concordar con la separación local de la muestra. La
+implementación existente limita la búsqueda a candidatos locales y usa
+una heurística de selección, por lo que su resultado debe evaluarse sobre
+la nube del escáner.
+
+La etapa de reconstrucción se ejecuta mediante
+\texttt{src/prueba\_nube.cpp} y exporta OBJ. Conteos de triángulos,
+cobertura y tiempo para el aparato láser: pendientes de captura.

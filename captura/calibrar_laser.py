@@ -12,9 +12,11 @@ from utils import (
     CALIBRATION_DIR,
     WORK_DIR,
     BOARD_SIZE,
+    checkerboard_mask,
     checkerboard_points,
     find_checkerboard,
-    fit_plane,
+    fit_plane_ransac,
+    laser_plane_path,
     open_camera,
     read_camera_calibration,
     red_line_pixels,
@@ -25,6 +27,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--camera", type=int, default=0)
     parser.add_argument("--positions", type=int, default=5)
+    parser.add_argument(
+        "--laser-axis",
+        choices=("horizontal", "vertical"),
+        default="vertical",
+        help="Brazo de la cruz según su orientación en la imagen de cámara.",
+    )
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--height", type=int, default=720)
     args = parser.parse_args()
@@ -48,6 +56,7 @@ def main() -> None:
     debug_dir.mkdir(parents=True, exist_ok=True)
     object_template = checkerboard_points(square_mm)
     print(
+        f"Calibrando el brazo {args.laser_axis} de la cruz en la imagen. "
         "Mueva el tablero plano a distintas profundidades dentro del haz. "
         "En cada posición mida la distancia aproximada en mm."
     )
@@ -74,17 +83,18 @@ def main() -> None:
                     object_template, corners, matrix, distortion
                 )
                 if found:
-                    polygon = corners.reshape(-1, 2).astype(np.int32)
-                    board_mask = np.zeros(gray.shape, dtype=np.uint8)
-                    cv2.fillConvexPoly(board_mask, polygon, 255)
-                    line = red_line_pixels(frame)
+                    board_mask = checkerboard_mask(corners, gray.shape)
+                    line = red_line_pixels(frame, args.laser_axis)
                     if len(line):
                         integer_line = np.round(line.reshape(-1, 2)).astype(np.int32)
                         inside = board_mask[integer_line[:, 1], integer_line[:, 0]] > 0
                         sample = line.reshape(-1, 2)[inside]
+                        for x, y in sample.astype(int):
+                            cv2.circle(display, (x, y), 2, (0, 255, 0), -1)
                     cv2.putText(
                         display,
-                        f"Linea laser sobre tablero: {0 if sample is None else len(sample)} filas",
+                        f"Brazo {args.laser_axis}: "
+                        f"{0 if sample is None else len(sample)} pixeles",
                         (12, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (40, 240, 40), 2,
                     )
             else:
@@ -127,8 +137,15 @@ def main() -> None:
                     continue
                 plane_points.append(points)
                 distances.append(distance)
-                cv2.imwrite(str(raw_dir / f"posicion_{len(plane_points):02d}.png"), frame)
-                cv2.imwrite(str(debug_dir / f"posicion_{len(plane_points):02d}.png"), display)
+                suffix = "" if args.laser_axis == "vertical" else "_horizontal"
+                cv2.imwrite(
+                    str(raw_dir / f"posicion_{len(plane_points):02d}{suffix}.png"),
+                    frame,
+                )
+                cv2.imwrite(
+                    str(debug_dir / f"posicion_{len(plane_points):02d}{suffix}.png"),
+                    display,
+                )
                 print(
                     f"Posición {len(plane_points)}/{args.positions}: "
                     f"{len(points)} puntos triangulados, {distance:g} mm."
@@ -140,27 +157,72 @@ def main() -> None:
         cv2.destroyAllWindows()
 
     points = np.concatenate(plane_points, axis=0)
-    normal, offset, residuals = fit_plane(points)
-    output = CALIBRATION_DIR / "laser.yml"
+    threshold_mm = 2.0
+    normal, offset, residuals, inlier_mask = fit_plane_ransac(
+        points, threshold_mm=threshold_mm
+    )
+    inlier_count = int(inlier_mask.sum())
+    inlier_ratio = inlier_count / len(points)
+    position_inlier_counts = []
+    start = 0
+    for sample_points in plane_points:
+        end = start + len(sample_points)
+        position_inlier_counts.append(int(inlier_mask[start:end].sum()))
+        start = end
+    valid_positions = sum(
+        count >= 8 and count / len(sample_points) >= 0.5
+        for count, sample_points in zip(position_inlier_counts, plane_points)
+    )
+    minimum_valid_positions = max(3, int(np.ceil(args.positions * 0.8)))
+    if inlier_ratio < 0.8 or valid_positions < minimum_valid_positions:
+        raise RuntimeError(
+            "La calibración no es consistente: "
+            f"{inlier_count}/{len(points)} puntos inlier y "
+            f"{valid_positions}/{args.positions} posiciones válidas. "
+            "Revise los puntos verdes y repita las muestras afectadas."
+        )
+
+    output = laser_plane_path(args.laser_axis)
     storage = cv2.FileStorage(str(output), cv2.FILE_STORAGE_WRITE)
     if not storage.isOpened():
         raise OSError(f"No se pudo escribir {output}")
     storage.write("normal_camera", normal.reshape(3, 1))
     storage.write("offset_mm", float(offset))
+    storage.write("laser_axis", args.laser_axis)
     storage.write("fit_rms_mm", float(np.sqrt(np.mean(residuals**2))))
     storage.write("fit_max_mm", float(np.max(residuals)))
     storage.write("point_count", len(points))
+    storage.write("inlier_count", inlier_count)
+    storage.write("outlier_count", len(points) - inlier_count)
+    storage.write("inlier_ratio", float(inlier_ratio))
+    storage.write("fit_threshold_mm", threshold_mm)
+    storage.write("position_count", len(plane_points))
+    storage.write("valid_position_count", valid_positions)
+    storage.write(
+        "position_inlier_counts",
+        np.asarray(position_inlier_counts, dtype=np.int32).reshape(1, -1),
+    )
     storage.write(
         "board_distances_mm", np.asarray(distances, dtype=np.float64).reshape(1, -1)
     )
     storage.write("created_at", datetime.now().isoformat(timespec="seconds"))
     storage.release()
-    print(f"Plano láser guardado: {output}")
+    print(f"Plano láser ({args.laser_axis}) guardado: {output}")
     print(f"n = {normal}; d = {offset:.4f} mm (n·X + d = 0)")
     print(
-        f"Residuo de ajuste RMS: {np.sqrt(np.mean(residuals**2)):.4f} mm "
+        f"RANSAC: {inlier_count}/{len(points)} puntos aceptados "
+        f"({inlier_ratio:.1%}); posiciones válidas "
+        f"{valid_positions}/{args.positions}; umbral {threshold_mm:.1f} mm."
+    )
+    print(
+        f"Residuo RMS de inliers: {np.sqrt(np.mean(residuals**2)):.4f} mm "
         f"(máx. {np.max(residuals):.4f} mm)"
     )
+    if valid_positions < args.positions:
+        print(
+            "AVISO: una o más posiciones aportaron pocos puntos al plano; "
+            f"conteos: {position_inlier_counts}."
+        )
     print("El residuo es del ajuste geométrico, no una medición de precisión física.")
 
 

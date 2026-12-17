@@ -48,9 +48,10 @@ g++ -std=c++17 -O2 src/prueba_nube.cpp -o prueba_nube.exe
   no se hayan medido. Las celdas pendientes se completan durante la sesión.
 - La calibración de cámara debe reportar RMS de reproyección inferior a 1 px;
   si no, mejorar las capturas antes de usarla.
-- Ajustar el plano láser con varias posiciones medidas del tablero y comprobar
-  el residuo en `laser.yml`; no afirmar precisión física inferior a 2 mm sin
-  medirla con un patrón dimensional.
+- Ajustar cada plano láser utilizado con varias posiciones medidas del tablero
+  y comprobar el residuo en `laser_horizontal.yml` o `laser_vertical.yml`; no
+  afirmar precisión física inferior a 2 mm sin medirla con un patrón
+  dimensional.
 - Revisar/alinear varias vistas antes de tratarlas como una nube consolidada.
 - Evitar que el haz láser alcance ojos, personas o superficies reflectantes;
   seguir el etiquetado y las instrucciones de seguridad del módulo.

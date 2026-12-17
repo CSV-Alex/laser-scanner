@@ -1,9 +1,10 @@
 \section{Descripción del sistema}
 
-El prototipo utiliza una cámara USB fija y un módulo láser de línea rojo
+El prototipo utiliza una cámara USB fija y un módulo láser rojo en cruz
 montados rígidamente. La aplicación de captura en Python/OpenCV detecta el
-tablero de calibración y la línea roja; la triangulación genera coordenadas
-XYZ en milímetros. El archivo de nube se procesa mediante el módulo independiente de OpenGL
+tablero de calibración y el brazo láser seleccionado; cada brazo de la cruz
+tiene su propio plano calibrado. La triangulación genera coordenadas XYZ en
+milímetros. El archivo de nube se procesa mediante el módulo independiente de OpenGL
 \texttt{nube.h}, escrito en C++17.
 
 El hardware elegido corresponde a una técnica de triangulación láser

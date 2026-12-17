@@ -3,10 +3,11 @@
 ## Material
 
 - Cámara USB conectada a un computador Windows.
-- Módulo láser rojo de línea (650 nm, 5 mW, comprobar la etiqueta) y soporte
+- Módulo láser rojo en cruz (registrar longitud de onda y potencia desde la
+  etiqueta) y soporte
   rígido; medir y registrar la geometría del montaje.
-- Tablero impreso de 9x6 esquinas internas, casillas de 25 mm, pegado a una
-  superficie plana.
+- Tablero impreso de 9x6 esquinas internas, casilla nominal de 25 mm y
+  tamaño físico medido, pegado a una superficie plana.
 - Objeto mate, regla o calibrador y fondo oscuro no reflectante.
 
 No mirar directamente al haz ni dirigirlo a ojos, personas o superficies
@@ -15,21 +16,26 @@ láser antes de calibrar; no modificar su posición relativa durante la sesión.
 
 ## 1. Preparar e imprimir el patrón
 
-Desde `scanner/`:
+Desde la raíz del repositorio:
 
 ```powershell
 python -m pip install -r requirements.txt
 python captura/generar_tablero.py
 ```
 
-Imprimir a tamaño real (100 %, sin escalado) y medir al menos un cuadrado:
-25 mm. Si no coincide, corregir la escala de impresión y volver a medir.
+Imprimir a tamaño real (100 %, sin escalado). Medir varios cuadrados y
+promediar la longitud por cuadrado. Pasar ese valor medido con
+`--square-mm`; no asumir 25 mm por el nombre del patrón.
 
 ## 2. Calibrar cámara
 
 ```powershell
-python captura/calibrar_camara.py --camera 0 --views 18
+python captura/calibrar_camara.py --camera 0 --views 18 --square-mm 22.3
 ```
+
+Usar `22.3` solo si ese promedio fue comprobado; reemplazarlo por la medida
+observada si es distinta. Si ya existe `camara.yml`, comparar su `square_mm`
+con la medida actual y recalibrar la cámara si no coincide.
 
 Inclinar/trasladar el tablero para cubrir centro y bordes, evitando tomas
 borrosas o casi idénticas. Pulsar Espacio para aceptar cada detección. El
@@ -40,9 +46,17 @@ mayor o igual a 1 px, repetir con mejores vistas.
 ## 3. Calibrar plano láser
 
 ```powershell
-python captura/calibrar_laser.py --camera 0 --positions 5
+python captura/calibrar_laser.py --camera 0 --positions 5 --laser-axis vertical
 ```
 
+`--laser-axis` selecciona la orientación del brazo en la imagen de cámara
+(`vertical` o `horizontal`), no el plano físico de
+coordenadas del módulo. La extracción toma un centro por fila o columna y
+descarta bins anchos que suelen corresponder al brazo perpendicular en la
+intersección de la cruz. El ajuste RANSAC usa un umbral de 2 mm para rechazar
+puntos que no pertenecen al plano dominante, y reporta la proporción aceptada
+y cuántas posiciones aportaron suficientes inliers. Si la cobertura no cumple
+los mínimos, el script no guarda el plano.
 Sin mover cámara ni láser, presentar el tablero plano en al menos cinco
 profundidades distintas (se sugieren 300, 400, 500, 600 y 700 mm, si caben en
 el volumen de trabajo). En cada toma:
@@ -54,9 +68,17 @@ el volumen de trabajo). En cada toma:
    que la línea láser cubra más píxeles.
 
 El script intersecta los rayos calibrados con los planos del tablero y ajusta
-un plano láser por mínimos cuadrados/SVD. Guarda `normal_camera`, `offset_mm`
-y residuos en `laser.yml`. El residuo describe el ajuste al muestreo; no es
-una afirmación de precisión real.
+un plano láser de forma robusta. El RMS y el máximo reportados corresponden
+solo a los inliers; también se guardan conteos de descartes y cobertura por
+posición para que un residuo pequeño no oculte muestras deficientes. Guarda
+el plano y los diagnósticos en `laser_vertical.yml` o `laser_horizontal.yml`.
+Cada brazo requiere sus
+propias muestras y calibración: los píxeles de la cruz no pertenecen todos
+al mismo plano. Repetir esta sección para el segundo brazo si se desea usarlo.
+El residuo describe el ajuste de los puntos aceptados, no es una afirmación
+de precisión real; confirme la escala y mida un patrón dimensional. Las
+distancias introducidas se guardan como registro; la geometría del ajuste
+proviene de las poses del tablero obtenidas con la cámara calibrada.
 
 ## 4. Capturar el objeto
 
@@ -64,11 +86,13 @@ Medir antes al menos tres dimensiones claras del objeto. Usar material mate,
 controlar luz ambiente y evitar reflejos especulares. Ejecutar:
 
 ```powershell
-python captura/capturar.py --camera 0 --views 1
+python captura/capturar.py --camera 0 --views 1 --laser-axis vertical
 ```
 
-Pulsar Espacio cuando la línea roja esté visible sobre el objeto y `Q` al
-terminar. Para varias vistas, girar el objeto sobre eje vertical y registrar
+Usar el mismo `--laser-axis` que en la calibración del plano. Pulsar Espacio
+cuando el brazo seleccionado esté visible sobre el objeto y `Q` al terminar.
+La vista horizontal se guarda con sufijo `_horizontal` para no sobrescribir
+la nube vertical. Para varias vistas, girar el objeto sobre eje vertical y registrar
 ángulos. La opción `--turntable-center X Y Z` permite compensar el giro si el
 centro en coordenadas de cámara está medido y el eje es realmente vertical;
 de otro modo las vistas no quedan alineadas automáticamente. No combinar

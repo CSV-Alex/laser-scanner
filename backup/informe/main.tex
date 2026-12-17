@@ -1,0 +1,114 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{url}
+
+\graphicspath{{figuras/}}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!60!black},
+  commentstyle=\color{gray},
+  breaklines=true,
+  frame=single,
+  language=C++
+}
+
+\begin{document}
+
+\title{Escáner 3D por Triangulación Láser y Reconstrucción de Superficies}
+
+\author{
+\IEEEauthorblockN{Princce Yorwin Mariños Hilario, Gleddynuri Marbel Picha Chañi,\\
+Wilson Ramos Pacco, Juan Carlos Postigo Cabana}
+\IEEEauthorblockA{Escuela Profesional de Ciencia de la Computación\\
+Universidad Nacional de San Agustín de Arequipa}
+}
+
+\maketitle
+
+\begin{abstract}
+Se presenta el diseño de un escáner 3D de bajo costo basado en una cámara
+USB y un módulo láser en cruz. La profundidad se obtiene por triangulación
+entre rayos de cámara y el plano calibrado del brazo seleccionado. El flujo
+de captura y calibración se implementa en Python/OpenCV y la nube se procesa con el
+código C++17 existente, que incluye submuestreo por vóxeles, filtrado
+estadístico, estimación PCA/Jacobi de normales y reconstrucción
+Ball-Pivoting. Al momento de esta versión, las pruebas con el aparato,
+las mediciones físicas y los resultados de reconstrucción están
+pendientes; por ello no se reportan como resultados experimentales.
+\end{abstract}
+
+\begin{IEEEkeywords}
+triangulación láser, calibración de cámara, nube de puntos,
+Ball-Pivoting, OpenCV, C++
+\end{IEEEkeywords}
+
+% ---- Las 12 secciones exigidas por la rúbrica ----
+\input{secciones/01-introduccion}
+\input{secciones/02-objetivos}
+\input{secciones/03-fundamento-teorico}
+\input{secciones/04-descripcion-sistema}
+\input{secciones/05-arquitectura}
+\input{secciones/06-metodologia}
+\input{secciones/07-calibracion}
+\input{secciones/08-reconstruccion}
+\input{secciones/09-nube-de-puntos}
+\input{secciones/10-resultados}
+\input{secciones/11-validacion}
+\input{secciones/12-conclusiones}
+
+\begin{thebibliography}{9}
+
+\bibitem{shreiner}
+D. Shreiner, G. Sellers, J. M. Kessenich y B. M. Licea-Kane,
+\emph{OpenGL Programming Guide: The Official Guide to Learning OpenGL},
+9\textsuperscript{a} ed. Boston, MA, EE.UU.: Addison-Wesley, 2016.
+
+\bibitem{foley}
+J. D. Foley, A. van Dam, S. K. Feiner y J. F. Hughes,
+\emph{Computer Graphics: Principles and Practice},
+3\textsuperscript{a} ed. Boston, MA, EE.UU.: Addison-Wesley, 2013.
+
+\bibitem{phong}
+B. T. Phong, ``Illumination for computer generated pictures,''
+\emph{Communications of the ACM}, vol. 18, n.\textsuperscript{o} 6,
+pp. 311--317, 1975.
+
+\bibitem{blinn}
+J. F. Blinn, ``Models of light reflection for computer synthesized
+pictures,'' en \emph{Proc. 4th Annual Conf. on Computer Graphics and
+Interactive Techniques (SIGGRAPH '77)}, 1977, pp. 192--198.
+
+\bibitem{zhang}
+Z. Zhang, ``A flexible new technique for camera calibration,''
+\emph{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. 22,
+n.\textsuperscript{o} 11, pp. 1330--1334, 2000.
+
+\bibitem{hoppe}
+H. Hoppe, T. DeRose, T. Duchamp, J. McDonald y W. Stuetzle,
+``Surface reconstruction from unorganized points,'' en
+\emph{Proc. SIGGRAPH '92}, 1992, pp. 71--78.
+
+\bibitem{besl}
+P. J. Besl y N. D. McKay, ``A method for registration of 3-D shapes,''
+\emph{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. 14,
+n.\textsuperscript{o} 2, pp. 239--256, 1992.
+
+\bibitem{bernardini}
+F. Bernardini, J. Mittleman, H. Rushmeier, C. Silva y G. Taubin,
+``The ball-pivoting algorithm for surface reconstruction,''
+\emph{IEEE Trans. Vis. Comput. Graph.}, vol. 5,
+n.\textsuperscript{o} 4, pp. 349--359, 1999.
+
+\end{thebibliography}
+
+\end{document}

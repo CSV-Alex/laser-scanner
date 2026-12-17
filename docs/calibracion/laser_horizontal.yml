@@ -1,0 +1,18 @@
+%YAML 1.2
+---
+normal_camera: !!opencv-matrix
+   rows: 3
+   cols: 1
+   dt: d
+   data: [ 0.1044126604412394, 0.98964159035686006, 0.098526742438422563 ]
+offset_mm: -58.097659599354671
+laser_axis: horizontal
+fit_rms_mm: 12.776496718009795
+fit_max_mm: 116.12933580264418
+point_count: 1201
+board_distances_mm: !!opencv-matrix
+   rows: 1
+   cols: 5
+   dt: d
+   data: [ 250., 300., 350., 400., 450. ]
+created_at: "2026-12-16T17:57:01"

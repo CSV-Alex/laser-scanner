@@ -1,0 +1,29 @@
+\section{Metodología}
+
+\subsection{Herramientas}
+
+\begin{itemize}
+  \item Python nativo en Windows, OpenCV y NumPy para calibración y captura.
+  \item Cámara USB, láser de línea rojo y tablero plano de casillas medidas.
+  \item C++17 y MinGW para el procesamiento de nubes y exportación OBJ.
+\end{itemize}
+
+\subsection{Procedimiento experimental}
+
+\begin{enumerate}
+  \item Imprimir el tablero 9x6 (esquinas internas), medir varias casillas y
+        calibrar con el promedio físico verificado.
+  \item Capturar poses enfocadas del tablero y estimar la matriz intrínseca
+        y distorsión de la cámara.
+  \item Sin variar la geometría cámara-láser, capturar la línea sobre el
+        tablero en varias distancias medidas y ajustar el plano láser.
+  \item Capturar la línea proyectada sobre un objeto mate y calcular los
+        puntos 3D por intersección rayo-plano.
+  \item Revisar el registro de las vistas y preparar la nube XYZ de entrada.
+  \item Ejecutar el procesamiento C++ y registrar conteos, parámetros y
+        tiempos; validar dimensiones digitales frente a mediciones físicas.
+\end{enumerate}
+
+La implementación está preparada para este procedimiento; la adquisición
+experimental, la validación dimensional y los tiempos medidos permanecen
+pendientes hasta realizar la sesión con el equipo.

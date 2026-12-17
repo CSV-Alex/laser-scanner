@@ -36,8 +36,8 @@ def main() -> None:
     output = Path(__file__).resolve().parent / "chessboard_9x6_25mm.png"
     output.write_bytes(png)
     print(f"Tablero guardado: {output}")
-    print("Imprimir al 100 % / tamaño real; cada cuadrado debe medir 25 mm.")
-    print("Verifica una casilla con una regla antes de calibrar.")
+    print("Imprimir al 100 % / tamaño real; el tamaño nominal es 25 mm.")
+    print("Mide varias casillas y usa el promedio real con --square-mm.")
 
 
 if __name__ == "__main__":

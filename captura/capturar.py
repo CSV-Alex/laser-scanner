@@ -11,6 +11,8 @@ import numpy as np
 from utils import (
     ROOT,
     WORK_DIR,
+    LaserAxis,
+    laser_plane_path,
     open_camera,
     read_camera_calibration,
     read_laser_plane,
@@ -38,6 +40,12 @@ def main() -> None:
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--height", type=int, default=720)
     parser.add_argument(
+        "--laser-axis",
+        choices=("horizontal", "vertical"),
+        default="vertical",
+        help="Brazo de la cruz según su orientación en la imagen de cámara.",
+    )
+    parser.add_argument(
         "--turntable-center",
         type=float,
         nargs=3,
@@ -49,13 +57,16 @@ def main() -> None:
         parser.error("--views debe ser al menos 1.")
 
     matrix, distortion, calibrated_size = read_camera_calibration()
-    normal, offset = read_laser_plane()
+    laser_axis: LaserAxis = args.laser_axis
+    normal, offset = read_laser_plane(axis=laser_axis)
     camera = open_camera(args.camera, args.width, args.height)
     output_dir = ROOT / "datos" / "captura"
     output_dir.mkdir(parents=True, exist_ok=True)
     debug_dir = WORK_DIR / "debug" / "captura"
     debug_dir.mkdir(parents=True, exist_ok=True)
     views: list[np.ndarray] = []
+    output_suffix = "" if laser_axis == "vertical" else "_horizontal"
+    print(f"Usando brazo {laser_axis}: {laser_plane_path(laser_axis)}")
     if args.views > 1 and args.turntable_center is None:
         print(
             "AVISO: varias vistas sin centro de giro no se registran; "
@@ -73,7 +84,7 @@ def main() -> None:
                 raise ValueError(
                     "Use la misma resolución de imagen usada para calibrar la cámara."
                 )
-            pixels = red_line_pixels(frame)
+            pixels = red_line_pixels(frame, laser_axis)
             points = triangulate_pixels(pixels, matrix, distortion, normal, offset)
             display = frame.copy()
             if len(pixels):
@@ -81,7 +92,8 @@ def main() -> None:
                     cv2.circle(display, (x, y), 1, (0, 255, 0), -1)
             cv2.putText(
                 display,
-                f"Puntos triangulados: {len(points)} | vista {len(views)}/{args.views}",
+                f"Brazo {laser_axis} | puntos: {len(points)} | "
+                f"vista {len(views)}/{args.views}",
                 (12, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (40, 240, 40), 2,
             )
             cv2.imshow("Captura laser 3D", display)
@@ -100,8 +112,14 @@ def main() -> None:
                         points, np.asarray(args.turntable_center, dtype=float), angle
                     )
                 views.append(points)
-                save_xyz(output_dir / f"vista_{view_index:03d}.xyz", points)
-                cv2.imwrite(str(debug_dir / f"vista_{view_index:03d}.png"), display)
+                save_xyz(
+                    output_dir / f"vista_{view_index:03d}{output_suffix}.xyz",
+                    points,
+                )
+                cv2.imwrite(
+                    str(debug_dir / f"vista_{view_index:03d}{output_suffix}.png"),
+                    display,
+                )
                 print(f"Vista {view_index:03d}: {len(points)} puntos guardados.")
                 print("Gire el objeto a la siguiente posición y vuelva a pulsar ESPACIO.")
             elif key == ord(" ") and len(points) < 10:
@@ -115,13 +133,14 @@ def main() -> None:
         return
     if len(views) > 1 and args.turntable_center is None:
         print(
-            "Vistas guardadas por separado. No se creó escaneo.xyz porque "
-            "las vistas no están registradas."
+            f"Vistas guardadas por separado. No se creó "
+            f"escaneo{output_suffix}.xyz porque las vistas no están registradas."
         )
         return
     merged = np.concatenate(views, axis=0)
-    save_xyz(output_dir / "escaneo.xyz", merged)
-    print(f"Nube combinada guardada: {output_dir / 'escaneo.xyz'} ({len(merged)} puntos)")
+    output_cloud = output_dir / f"escaneo{output_suffix}.xyz"
+    save_xyz(output_cloud, merged)
+    print(f"Nube combinada guardada: {output_cloud} ({len(merged)} puntos)")
 
 
 if __name__ == "__main__":

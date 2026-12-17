@@ -37,9 +37,9 @@ Universidad Nacional de San Agustín de Arequipa}
 
 \begin{abstract}
 Se presenta el diseño de un escáner 3D de bajo costo basado en una cámara
-USB y un láser de línea, cuya profundidad se obtiene por triangulación
-entre rayos de cámara y el plano láser calibrado. El flujo de captura y
-calibración se implementa en Python/OpenCV y la nube se procesa con el
+USB y un módulo láser en cruz. La profundidad se obtiene por triangulación
+entre rayos de cámara y el plano calibrado del brazo seleccionado. El flujo
+de captura y calibración se implementa en Python/OpenCV y la nube se procesa con el
 código C++17 existente, que incluye submuestreo por vóxeles, filtrado
 estadístico, estimación PCA/Jacobi de normales y reconstrucción
 Ball-Pivoting. Al momento de esta versión, las pruebas con el aparato,

@@ -2,9 +2,10 @@
 
 Proyecto de Computación Gráfica · UNSA · 2026-A
 
-El objetivo es construir un escáner físico de línea láser roja y una cámara
-USB, y procesar su nube con el código C++ existente. El flujo de captura se
-implementa en Python/OpenCV; el submuestreo por vóxeles, filtrado estadístico,
+El objetivo es construir un escáner físico con un módulo láser rojo en cruz y
+una cámara USB, y procesar su nube con el código C++ existente. Cada brazo de
+la cruz corresponde a un plano láser que debe calibrarse por separado. El
+flujo de captura se implementa en Python/OpenCV; el submuestreo por vóxeles, filtrado estadístico,
 normales PCA/Jacobi y reconstrucción Ball-Pivoting se mantienen en
 `src/nube.h`. La demostración física y las métricas siguen pendientes hasta
 realizar la sesión de captura; no se incluyen valores simulados.
@@ -12,8 +13,8 @@ realizar la sesión de captura; no se incluyen valores simulados.
 ## Arquitectura
 
 ```text
-Cámara USB + láser de línea (650 nm, 5 mW)
-    -> calibración intrínseca con tablero 9x6 (esquinas internas, 25 mm)
+Cámara USB + módulo láser rojo en cruz
+    -> calibración intrínseca con tablero 9x6 (esquinas internas, casilla medida)
     -> calibración del plano láser con varias posiciones del tablero
     -> triangulación rayo de cámara / plano láser
     -> datos/captura/*.xyz
@@ -47,32 +48,46 @@ python captura/generar_tablero.py
 ```
 
 Imprimir `captura/chessboard_9x6_25mm.png` en **tamaño real / 100 %**, sin
-“ajustar a página”. Medir un cuadrado: debe ser 25 mm. Pegar el tablero plano
-a un soporte rígido. Montar la cámara y el módulo láser firmemente, con el
-haz visible dentro del campo de visión.
+“ajustar a página”. Medir varios cuadrados y usar la medida promedio real como
+`--square-mm` durante la calibración de cámara; el nombre del archivo indica
+el tamaño nominal, no sustituye la medición. Pegar el tablero plano a un
+soporte rígido. Montar la cámara y el módulo láser firmemente, con la cruz
+visible dentro del campo de visión.
 
 ## Flujo de calibración y captura
 
-Ejecutar desde la carpeta `scanner/`:
+Ejecutar desde la raíz de este repositorio:
 
 ```powershell
-python captura/calibrar_camara.py --camera 0 --views 18
-python captura/calibrar_laser.py --camera 0 --positions 5
-python captura/capturar.py --camera 0 --views 1
+python captura/calibrar_camara.py --camera 0 --views 18 --square-mm 22.3
+python captura/calibrar_laser.py --camera 0 --positions 5 --laser-axis vertical
+python captura/capturar.py --camera 0 --views 1 --laser-axis vertical
 python captura/verificar.py
 ```
 
-1. En calibración de cámara, mostrar el tablero en distintas inclinaciones y
+1. Usar `22.3` solo si ese es el promedio realmente medido en milímetros;
+   sustituirlo por el valor observado si es diferente. Si ya existe
+   `camara.yml`, comparar su `square_mm` con la medida actual y recalibrar la
+   cámara si no coincide. En calibración de cámara, mostrar el tablero en distintas inclinaciones y
    posiciones del encuadre. Pulsar Espacio solo con tablero enfocado; `Q`
    cancela. Se requiere RMS de reproyección menor a 1 px. Se crea
    `docs/calibracion/camara.yml`.
-2. Para calibrar el láser, mantenerlo fijo y mover el tablero a distintas
-   profundidades (por ejemplo 30, 40, 50, 60 y 70 cm). La línea roja debe
-   cruzar el tablero en cada posición. Medir/anotar la distancia y pulsar
-   Espacio; se crea `docs/calibracion/laser.yml` con el plano en coordenadas
-   de cámara y el residuo del ajuste.
+2. `--laser-axis` se refiere a la orientación del brazo en la imagen de la
+   cámara, no a una etiqueta física del módulo. Se extrae un punto por fila
+   para `vertical` o por columna para `horizontal`; los bins anchos del brazo
+   perpendicular se descartan. El ajuste RANSAC de 2 mm elimina puntos que no
+   pertenecen al plano dominante y comprueba su proporción y cobertura por
+   posición antes de guardar. Para cada orientación, mantener cámara y láser
+   fijos y mover el tablero a distintas profundidades (por ejemplo 30, 40, 50,
+   60 y 70 cm). Medir/anotar la distancia y pulsar Espacio; se crea
+   `laser_vertical.yml` o `laser_horizontal.yml`. Son planos distintos y no se
+   debe triangular la cruz completa con un único plano. Repetir la calibración
+   y la captura con el mismo `--laser-axis` para usar el otro brazo.
 3. En captura, colocar un objeto mate, pulsar Espacio para capturar una vista
    y `Q` para terminar. Las vistas XYZ se guardan en `datos/captura/`.
+   El modo vertical conserva los nombres `vista_000.xyz` y `escaneo.xyz`;
+   el horizontal usa `vista_000_horizontal.xyz` y
+   `escaneo_horizontal.xyz` para no sobrescribirlos.
    Varias vistas tomadas girando el objeto requieren registro antes de
    combinarlas. Para una tornamesa alineada se puede activar la rotación
    inversa indicando su centro en coordenadas de cámara:
@@ -108,12 +123,16 @@ escala real de las capturas. `src/prueba_nube.cpp` procesa y exporta OBJ; no
 es un editor interactivo. No se afirma que exista un visor OpenGL hasta que
 se integre y verifique uno.
 
+Para procesar una nube tomada con el brazo horizontal, usar
+`datos/captura/escaneo_horizontal.xyz` como entrada y un nombre de salida OBJ
+distinto.
+
 ## Estado de resultados
 
 | Entregable / medición | Estado |
 |---|---|
 | Código Python de calibración y captura | Implementado; falta prueba con hardware |
-| Calibración `camara.yml` y `laser.yml` | Pendiente de sesión física |
+| Calibración `camara.yml` y planos `laser_vertical.yml` / `laser_horizontal.yml` | Pendiente de sesión física |
 | Nube propia `escaneo.xyz` y malla OBJ | Pendiente de captura |
 | Error dimensional / mediciones con calibrador | Pendiente |
 | Figuras finales, video y PDF compilado | Pendiente |

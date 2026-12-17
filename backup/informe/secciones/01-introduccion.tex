@@ -1,0 +1,22 @@
+\section{Introducción y planteamiento del problema}
+
+La digitalización tridimensional permite medir, inspeccionar y reutilizar
+la geometría de objetos físicos en entornos digitales. Este proyecto
+estudia el diseño de un escáner accesible que obtiene profundidad mediante
+triangulación entre una cámara USB y un módulo láser de línea, y procesa
+las mediciones con algoritmos implementados en C++.
+
+El sistema calibra primero los parámetros intrínsecos de la cámara con un
+tablero conocido. Después estima el plano del láser a partir de las
+intersecciones observadas en varias posiciones del mismo tablero. Para
+cualquier píxel de la línea proyectada, el rayo que parte del centro óptico
+se intersecta con dicho plano y produce un punto 3D. Las vistas obtenidas
+se guardan como coordenadas XYZ y se procesan con rejilla espacial,
+submuestreo, filtrado estadístico, estimación de normales y reconstrucción
+de superficie.
+
+El aporte del curso incluye el estudio de transformaciones homogéneas,
+proyección, modelos de iluminación y representación de mallas. Esta versión
+documenta el procedimiento y el software de captura; las mediciones del
+dispositivo físico, la nube de un objeto propio y la evaluación cuantitativa
+se completarán únicamente después de la sesión experimental.
